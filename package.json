@@ -1,0 +1,15 @@
+{
+	"name": "@rulia/ZaiManHua",
+	"title": "再漫画",
+	"description": "在Rulia里「再漫画」叭.（＾∀＾●）ﾉｼ",
+	"version": "0.0.1",
+	"author": "LittleStar_OuO",
+	"tags": ["ZaiManHua", "manga", "comic"],
+	"homepage": "https://github.com/LittleStar-OuO/plugin.ZaiManHua",
+	"userConfig": {
+		"authorization": {
+			"displayName": "authorization",
+			"description": "请使用“网页开发者工具”从网页的header中提取authorization，例如：Bearer a5822c5xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx54f"
+		}
+	}
+}
