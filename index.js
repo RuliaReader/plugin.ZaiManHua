@@ -217,16 +217,11 @@ async function getMangaList(page, pageSize, keyword, rawFilterOptions) {
 }
 async function getMangaData(dataPageUrl) {
 	let id = dataPageUrl.match(/details\/(\d+)/)[1];
-	const url = 'https://manhua.zaimanhua.com/api/v1/comic2/comic/detail';
+	const url = 'https://m.zaimanhua.com/api/app/v1/comic/detail/' + id.toString();
 	try {
 		const payload = new URLSearchParams({
-			channel: '%20pc',
-			app_name: 'zmh',
-			version: '1.0.0',
-			timestamp: Date.now().toString(),
-			uid: 0
+			_v: 15,
 		});
-		payload.append('id', id.toString());
 		const rawResponse = await window.Rulia.httpRequest({
 			url: url,
 			method: 'GET',
@@ -234,13 +229,13 @@ async function getMangaData(dataPageUrl) {
 		});
 		const response = JSON.parse(rawResponse);
 		let result = {
-			title: response.data.comicInfo.title,
-			description: response.data.comicInfo.authorsTagList[0].tagName + ' · ' + response.data.comicInfo
-				.statusTagList[0].tagName + ' · ' + response.data.comicInfo.description,
-			coverUrl: response.data.comicInfo.cover,
+			title: response.data.data.title,
+			description: response.data.data.authors[0].tag_name + ' · ' + response.data.data
+				.status[0].tag_name + ' · ' + response.data.data.description,
+			coverUrl: response.data.data.cover,
 			chapterList: []
 		}
-		for (let chapters of response.data.comicInfo.chapterList[0].data) {
+		for (let chapters of response.data.data.chapters[0].data) {
 			let chapter = {
 				title: chapters.chapter_title,
 				url: 'https://m.zaimanhua.com/pages/comic/page?comic_id=' + id + '&chapter_id=' + chapters
@@ -259,15 +254,9 @@ async function getChapterImageList(chapterUrl) {
 		const params = new URL(chapterUrl).searchParams;
 		const comic_id = params.get('comic_id');
 		const chapter_id = params.get('chapter_id');
-		const url = 'https://manhua.zaimanhua.com/api/v1/comic2/chapter/detail';
+		const url = 'https://m.zaimanhua.com/api/app/v1/comic/chapter/' + comic_id + '/' + chapter_id;
 		const payload = new URLSearchParams({
-			channel: 'pc',
-			app_name: 'zmh',
-			version: '1.0.0',
-			timestamp: Date.now().toString(),
-			uid: '0',
-			comic_id,
-			chapter_id
+			_v: 15
 		});
 		const rawResponse = await window.Rulia.httpRequest({
 			url,
@@ -275,7 +264,12 @@ async function getChapterImageList(chapterUrl) {
 			payload: payload.toString()
 		});
 		const response = JSON.parse(rawResponse);
-		const pageUrls = response.data.chapterInfo.page_url || [];
+
+		if (response.data.data.canRead == false) {
+			window.Rulia.endWithException('用户权限不足喵!请提升用户等级喵!（￣︶￣)↗　');
+		}
+
+		const pageUrls = response.data.data.page_url || [];
 
 		const promises = pageUrls.map(url =>
 			new Promise(resolve => {
