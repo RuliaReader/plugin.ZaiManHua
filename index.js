@@ -261,6 +261,9 @@ async function getChapterImageList(chapterUrl) {
 		const rawResponse = await window.Rulia.httpRequest({
 			url,
 			method: 'GET',
+			headers: {
+				'Authorization': authorization
+			},
 			payload: payload.toString()
 		});
 		const response = JSON.parse(rawResponse);
