@@ -45,6 +45,10 @@ async function setMangaListFilterOptions() {
 				label: '书架',
 				value: 'bookshelf'
 			})
+			result[0].options.unshift({
+				label: '最近更新',
+				value: 'update'
+			})
 		}
 
 		const filterUrl = 'https://m.zaimanhua.com/api/app/v1/comic/filter/classify?_v=15';
@@ -113,9 +117,44 @@ async function getMangaListByBookshelf(page, pageSize) {
 	}
 }
 
+async function getMangaListByUpdate(page, pageSize) {
+
+	const url = 'https://manhua.zaimanhua.com/api/v1/comic2/update_list';
+	try {
+		const payload = new URLSearchParams({});
+		payload.append('page', page.toString());
+		payload.append('size', pageSize.toString());
+		const rawResponse = await window.Rulia.httpRequest({
+			url: url,
+			method: 'GET',
+			headers: {
+				'Authorization': authorization
+			},
+			payload: payload.toString()
+		});
+		const response = JSON.parse(rawResponse);
+		let result = {
+			list: []
+		}
+		for (let manga of response.data.comicList) {
+			let comic = {
+				title: manga.name,
+				url: 'https://manhua.zaimanhua.com/details/' + manga.id,
+				coverUrl: manga.cover
+			}
+			result.list.push(comic);
+		}
+		window.Rulia.endWithResult(result);
+	} catch (error) {
+		window.Rulia.endWithException(error.message);
+	}
+}
+
 async function getMangaListByCategory(page, pageSize, filterOptions) {
 	if (filterOptions.theme == 'bookshelf') {
 		return await getMangaListByBookshelf(page, pageSize);
+	} else if (filterOptions.theme == 'update') {
+		return await getMangaListByUpdate(page, pageSize);
 	} else {
 		const url = 'https://m.zaimanhua.com/api/app/v1/comic/filter/list';
 		try {
@@ -164,8 +203,6 @@ async function getMangaListByCategory(page, pageSize, filterOptions) {
 			window.Rulia.endWithException(error.message);
 		}
 	}
-
-
 }
 
 async function getMangaListBySearching(page, pageSize, keyword) {
