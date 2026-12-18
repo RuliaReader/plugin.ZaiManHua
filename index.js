@@ -259,26 +259,37 @@ async function getMangaData(dataPageUrl) {
 		const payload = new URLSearchParams({
 			_v: 15,
 		});
-		const rawResponse = await window.Rulia.httpRequest({
+		const options = {
 			url: url,
 			method: 'GET',
-			payload: payload.toString()
-		});
+			payload: payload.toString(),
+			headers: {
+				'Authorization': authorization
+			}
+		};
+		
+		const rawResponse = await window.Rulia.httpRequest(options);
 		const response = JSON.parse(rawResponse);
+		if (!response.data || !response.data.data) {
+			window.Rulia.endWithException(response.errmsg || '获取漫画详情失败喵~');
+			return;
+		}
+		if (!response.data.data.chapters || !response.data.data.chapters[0] || !response.data.data.chapters[0]
+			.data || response.data.data.chapters[0].data.length === 0) {
+			window.Rulia.endWithException('该漫画需要登录后才能阅读哇，请在插件设置中配置有效的Authorization值哟！(❁´◡`❁)');
+			return;
+		}
 		let result = {
 			title: response.data.data.title,
-			description: response.data.data.authors[0].tag_name + ' · ' + response.data.data
-				.status[0].tag_name + ' · ' + response.data.data.description,
+			description: (response.data.data.authors || []).map(item => item.tag_name).join('/') + ' · ' +
+				(response.data.data.status || []).map(item => item.tag_name).join('/') + ' · ' +
+				response.data.data.description,
 			coverUrl: response.data.data.cover,
-			chapterList: []
-		}
-		for (let chapters of response.data.data.chapters[0].data) {
-			let chapter = {
-				title: chapters.chapter_title,
-				url: 'https://m.zaimanhua.com/pages/comic/page?comic_id=' + id + '&chapter_id=' + chapters
-					.chapter_id
-			}
-			result.chapterList.unshift(chapter);
+			chapterList: response.data.data.chapters[0].data.reverse().map(chapter => ({
+				title: chapter.chapter_title,
+				url: 'https://m.zaimanhua.com/pages/comic/page?comic_id=' + id + '&chapter_id=' +
+					chapter.chapter_id
+			}))
 		}
 		window.Rulia.endWithResult(result);
 	} catch (error) {
